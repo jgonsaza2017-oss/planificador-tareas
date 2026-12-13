@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Planificador de Tareas</title>
+  <!-- Tipografía Editorial + Interfaz Limpia -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+  <!-- Bootstrap 5 CDN -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <!-- Estilos propios -->
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="env-personal">
+
+  <!-- Capa sutil para foto personalizada por categoría -->
+  <div id="customBgLayer" class="custom-bg-layer"></div>
+
+  <!-- Encabezado Editorial -->
+  <header class="app-header py-3 mb-4">
+    <div class="container d-flex flex-wrap justify-content-between align-items-center gap-3">
+      <div>
+        <span class="eyebrow-tag">COHORTE 15 · AGENDA DUAL</span>
+        <h1 class="editorial-title h3 mb-0">Planificador de Tareas</h1>
+      </div>
+
+      <div class="d-flex flex-wrap align-items-center gap-3">
+        <!-- Selector de Ambiente: Empresa / Personal -->
+        <div class="env-switcher" role="group" aria-label="Entorno de trabajo">
+          <button type="button" id="envEmpresaBtn" class="env-btn">
+            <i class="bi bi-building me-1"></i> Empresa
+          </button>
+          <button type="button" id="envPersonalBtn" class="env-btn active">
+            <i class="bi bi-house-heart me-1"></i> Personal
+          </button>
+        </div>
+
+        <!-- Indicador de Avance -->
+        <div class="progress-pill">
+          <span class="small text-muted d-block">Avance hoy</span>
+          <strong id="dailyProgressText">0% (0/0)</strong>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Frase Motivacional Sobria -->
+  <div class="container mb-4">
+    <div class="quote-bar d-flex align-items-center justify-content-between gap-2">
+      <p class="mb-0 small">
+        <span class="fw-semibold">Nota del día:</span>
+        <span id="motivationalQuote">«Los grandes proyectos no se construyen en un solo día, sino mediante pequeños avances constantes.»</span>
+      </p>
+      <button id="newQuoteBtn" type="button" class="btn-icon-subtle" title="Cambiar frase">
+        <i class="bi bi-arrow-repeat"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- Contenido Principal -->
+  <main class="container main-workspace">
+
+    <!-- VISTA 1: DASHBOARD -->
+    <section id="view-dashboard" class="app-view">
+      <div class="row g-4 mb-4">
+        <!-- Progreso General -->
+        <div class="col-12 col-lg-5">
+          <div class="editorial-card h-100 p-4">
+            <div class="d-flex justify-content-between align-items-baseline mb-2">
+              <h2 class="h6 text-uppercase tracking-wide text-muted mb-0">Ritmo de cumplimiento</h2>
+              <span id="dashboardPercentBadge" class="editorial-number">0%</span>
+            </div>
+            <p id="dashboardStatusMsg" class="small text-secondary mb-3">
+              Aún no hay tareas registradas. Agrega una desde «Mis Tareas» para comenzar.
+            </p>
+            <div class="progress custom-progress mb-2">
+              <div id="dashboardProgressBar" class="progress-bar" role="progressbar" style="width: 0%;"></div>
+            </div>
+            <small id="dashboardSubtext" class="text-muted">0 de 0 actividades completadas</small>
+          </div>
+        </div>
+
+        <!-- Integración Spotify -->
+        <div class="col-12 col-lg-7">
+          <div class="editorial-card h-100 p-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+              <h2 class="h6 text-uppercase tracking-wide text-muted mb-0">
+                <i class="bi bi-spotify text-success me-1"></i> Ambiente Musical (Spotify)
+              </h2>
+              <div class="input-group input-group-sm" style="max-width: 310px;">
+                <input type="text" id="spotifyUrlInput" class="form-control editorial-input" placeholder="Pega enlace de playlist Spotify...">
+                <button id="loadSpotifyBtn" class="btn btn-dark btn-sm" type="button">Cargar</button>
+              </div>
+            </div>
+            <iframe id="spotifyIframe" style="border-radius:10px" src="https://open.spotify.com/embed/playlist/37i9dQZF1DX8Uebhn9wzrS?utm_source=generator&theme=0" width="100%" height="80" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+          </div>
+        </div>
+      </div>
+
+      <!-- Métricas del Semáforo por Tiempo -->
+      <h2 class="h6 text-uppercase tracking-wide text-muted mb-3">Semáforo por tiempo de realización</h2>
+      <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+          <div class="editorial-card stat-card stat-done p-3">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <span class="small fw-semibold">Completadas</span>
+              <span>🎉</span>
+            </div>
+            <div id="countDone" class="editorial-number">0</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="editorial-card stat-card stat-blue p-3">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <span class="small fw-semibold">Con tiempo</span>
+              <span>😊</span>
+            </div>
+            <div id="countBlue" class="editorial-number">0</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="editorial-card stat-card stat-yellow p-3">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <span class="small fw-semibold">Próximas</span>
+              <span>🤔</span>
+            </div>
+            <div id="countYellow" class="editorial-number">0</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="editorial-card stat-card stat-red p-3">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <span class="small fw-semibold">Vencidas</span>
+              <span>😢</span>
+            </div>
+            <div id="countRed" class="editorial-number">0</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Foco Urgente -->
+      <div class="editorial-card p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h2 class="h6 text-uppercase tracking-wide text-muted mb-0">Atención prioritaria</h2>
+          <button type="button" class="btn btn-sm btn-outline-dark rounded-pill px-3 go-tasks-btn">
+            Ir a Mis Tareas →
+          </button>
+        </div>
+        <div id="urgentTasksList" class="row g-3">
+          <p class="text-muted small mb-0">Todo en orden. No tienes tareas vencidas ni próximas a vencer.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- VISTA 2: MIS TAREAS (Formulario + Lista) -->
+    <section id="view-tasks" class="app-view d-none">
+      <div class="row g-4">
+        <!-- Formulario -->
+        <div class="col-12 col-lg-4">
+          <div class="editorial-card p-4">
+            <h2 class="editorial-title h5 mb-3">Registrar Tarea</h2>
+
+            <!-- Alerta de Validación -->
+            <div id="alertMessage" class="alert alert-danger d-none small py-2" role="alert">
+              Por favor completa todos los campos obligatorios antes de continuar.
+            </div>
+
+            <form id="newTaskForm" novalidate>
+              <div class="mb-3">
+                <label for="newTaskNameInput" class="form-label small fw-semibold">Nombre de la tarea</label>
+                <input type="text" class="form-control editorial-input" id="newTaskNameInput" placeholder="Ej: Revisar avance del proyecto">
+              </div>
+
+              <div class="mb-3">
+                <label for="newTaskDescription" class="form-label small fw-semibold">Descripción</label>
+                <textarea class="form-control editorial-input" id="newTaskDescription" rows="2" placeholder="Detalles o notas importantes..."></textarea>
+              </div>
+
+              <div class="row g-2 mb-3">
+                <div class="col-6">
+                  <label for="newTaskEnvironment" class="form-label small fw-semibold">Ámbito</label>
+                  <select class="form-select editorial-input" id="newTaskEnvironment">
+                    <option value="Personal" selected>🏡 Personal</option>
+                    <option value="Empresa">🏢 Empresa</option>
+                  </select>
+                </div>
+                <div class="col-6">
+                  <label for="newTaskCategory" class="form-label small fw-semibold">Categoría / Área</label>
+                  <select class="form-select editorial-input" id="newTaskCategory">
+                    <option value="Hogar">🏠 Hogar</option>
+                    <option value="Gym">💪 Gym</option>
+                    <option value="Pareja">❤️ Pareja</option>
+                    <option value="Cumpleaños">🎂 Cumpleaños</option>
+                    <option value="Estudio">📚 Estudio</option>
+                    <option value="Desarrollo">💻 Desarrollo</option>
+                    <option value="Reuniones">📊 Reuniones</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="row g-2 mb-3">
+                <div class="col-6">
+                  <label for="newTaskDueDate" class="form-label small fw-semibold">Fecha límite</label>
+                  <input type="date" class="form-control editorial-input" id="newTaskDueDate">
+                </div>
+                <div class="col-6">
+                  <label for="newTaskStatus" class="form-label small fw-semibold">Estado</label>
+                  <select class="form-select editorial-input" id="newTaskStatus">
+                    <option value="" selected disabled>Elegir...</option>
+                    <option value="PORHACER">Por hacer</option>
+                    <option value="ENPROCESO">En proceso</option>
+                    <option value="DONE">Completada</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Foto de fondo opcional por categoría -->
+              <div class="mb-3 p-2 rounded-3 bg-stone">
+                <label for="categoryBgInput" class="form-label small fw-semibold mb-1 d-block">
+                  Fondo suave para esta categoría (opcional)
+                </label>
+                <div class="d-flex gap-1">
+                  <input type="file" id="categoryBgInput" accept="image/*" class="form-control form-control-sm editorial-input">
+                  <button type="button" id="clearBgBtn" class="btn btn-sm btn-outline-secondary" title="Quitar foto">
+                    <i class="bi bi-x-lg"></i>
+                  </button>
+                </div>
+              </div>
+
+              <button type="submit" class="btn btn-dark w-100 py-2 fw-medium">
+                + Guardar tarea
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Lista de Tareas -->
+        <div class="col-12 col-lg-8">
+          <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+            <h2 class="editorial-title h5 mb-0">Mis Tareas</h2>
+            <div class="d-flex flex-wrap gap-2 small">
+              <span class="legend-dot dot-blue">Con tiempo 😊</span>
+              <span class="legend-dot dot-yellow">Próxima 🤔</span>
+              <span class="legend-dot dot-red">Vencida 😢</span>
+              <span class="legend-dot dot-green">Lograda 🎉</span>
+            </div>
+          </div>
+
+          <!-- Buscador y Filtro -->
+          <div class="row g-2 mb-3">
+            <div class="col-12 col-md-7">
+              <input type="text" id="searchTaskInput" class="form-control editorial-input" placeholder="Buscar tarea por nombre o detalle...">
+            </div>
+            <div class="col-12 col-md-5">
+              <select id="filterEnvSelect" class="form-select editorial-input">
+                <option value="ALL">Todos los ámbitos</option>
+                <option value="Personal">🏡 Solo Personal</option>
+                <option value="Empresa">🏢 Solo Empresa</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Contenedor dinámico de tarjetas -->
+          <div id="tasksList" class="row g-3"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VISTA 3: CALENDARIO -->
+    <section id="view-calendar" class="app-view d-none">
+      <div class="editorial-card p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h2 id="calendarMonthTitle" class="editorial-title h5 mb-0">Calendario de Entregas</h2>
+          <span class="small text-muted">Haz clic en un día para ver tus pendientes</span>
+        </div>
+        <div class="row text-center fw-semibold small text-muted mb-2">
+          <div class="col">LUN</div><div class="col">MAR</div><div class="col">MIÉ</div>
+          <div class="col">JUE</div><div class="col">VIE</div><div class="col">SÁB</div><div class="col">DOM</div>
+        </div>
+        <div id="calendarGrid" class="calendar-grid mb-3"></div>
+        <div id="calendarDayTasks" class="pt-3 border-top">
+          <p class="text-muted small mb-0">Selecciona un día del calendario para consultar sus actividades.</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Barra de Navegación Inferior (Dock) -->
+  <nav class="bottom-dock" aria-label="Navegación principal">
+    <button type="button" class="dock-btn active" data-target="view-dashboard">
+      <i class="bi bi-grid"></i>
+      <span>Dashboard</span>
+    </button>
+    <button type="button" class="dock-btn" data-target="view-tasks">
+      <i class="bi bi-check2-square"></i>
+      <span>Mis Tareas</span>
+    </button>
+    <button type="button" class="dock-btn" data-target="view-calendar">
+      <i class="bi bi-calendar4"></i>
+      <span>Calendario</span>
+    </button>
+  </nav>
+
+  <!-- Confeti -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <!-- Bootstrap Bundle -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- Scripts del proyecto -->
+  <script src="js/taskManager.js"></script>
+  <script src="js/index.js"></script>
+</body>
+</html>

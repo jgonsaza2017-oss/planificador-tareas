@@ -1,0 +1,332 @@
+:root {
+  --bg-paper: #f7f5f0;
+  --bg-empresa: #eef1f5;
+  --surface-card: rgba(255, 255, 255, 0.94);
+  --surface-stone: #f1efe9;
+  --ink-primary: #1e242b;
+  --ink-secondary: #5c6672;
+  --border-hairline: #e0ddd5;
+
+  /* Colores equilibrados del semáforo */
+  --tone-blue: #2563eb;
+  --tone-blue-bg: #f4f8ff;
+  --tone-yellow: #d97706;
+  --tone-yellow-bg: #fffbeb;
+  --tone-red: #dc2626;
+  --tone-red-bg: #fef2f2;
+  --tone-green: #15803d;
+  --tone-green-bg: #f0fdf4;
+}
+
+body {
+  font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
+  color: var(--ink-primary);
+  background-color: var(--bg-paper);
+  min-height: 100vh;
+  transition: background-color 0.35s ease;
+}
+
+/* Ambientes Empresa vs Personal */
+body.env-personal {
+  background-color: var(--bg-paper);
+}
+
+body.env-empresa {
+  background-color: var(--bg-empresa);
+}
+
+/* Capa sutil para foto personalizada (tipo marca de agua suave) */
+.custom-bg-layer {
+  position: fixed;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  opacity: 0.18;
+  filter: blur(2px);
+  pointer-events: none;
+  z-index: 0;
+  transition: background-image 0.4s ease;
+}
+
+/* Tipografía editorial */
+.editorial-title {
+  font-family: 'Newsreader', Georgia, serif;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--ink-primary);
+}
+
+.editorial-number {
+  font-family: 'Newsreader', Georgia, serif;
+  font-size: 1.85rem;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.eyebrow-tag {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--ink-secondary);
+  display: block;
+}
+
+.tracking-wide {
+  letter-spacing: 0.06em;
+  font-size: 0.72rem;
+}
+
+/* Header sobrio */
+.app-header {
+  position: relative;
+  z-index: 2;
+  background-color: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.env-switcher {
+  display: inline-flex;
+  background-color: var(--surface-stone);
+  padding: 4px;
+  border-radius: 999px;
+  border: 1px solid var(--border-hairline);
+}
+
+.env-btn {
+  border: none;
+  background: transparent;
+  color: var(--ink-secondary);
+  font-size: 0.82rem;
+  font-weight: 500;
+  padding: 5px 14px;
+  border-radius: 999px;
+  transition: all 0.2s ease;
+}
+
+.env-btn.active {
+  background-color: var(--ink-primary);
+  color: #ffffff;
+}
+
+.progress-pill {
+  background-color: var(--surface-stone);
+  border: 1px solid var(--border-hairline);
+  padding: 4px 14px;
+  border-radius: 12px;
+  text-align: right;
+  line-height: 1.2;
+}
+
+/* Barra de frase motivacional */
+.quote-bar {
+  position: relative;
+  z-index: 2;
+  background-color: var(--surface-card);
+  border: 1px solid var(--border-hairline);
+  border-radius: 12px;
+  padding: 10px 16px;
+}
+
+.btn-icon-subtle {
+  border: 1px solid var(--border-hairline);
+  background: #fff;
+  color: var(--ink-secondary);
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.2s ease;
+}
+
+.btn-icon-subtle:hover {
+  background-color: var(--surface-stone);
+  color: var(--ink-primary);
+}
+
+/* Espacio inferior para que el dock no cubra contenido */
+.main-workspace {
+  position: relative;
+  z-index: 2;
+  padding-bottom: 105px;
+}
+
+/* Tarjetas estilo editorial con borde fino */
+.editorial-card {
+  background-color: var(--surface-card);
+  border: 1px solid var(--border-hairline);
+  border-radius: 16px;
+  backdrop-filter: blur(6px);
+}
+
+.bg-stone {
+  background-color: var(--surface-stone);
+  border: 1px solid var(--border-hairline);
+}
+
+.editorial-input {
+  border: 1px solid var(--border-hairline);
+  border-radius: 10px;
+  font-size: 0.92rem;
+  background-color: #ffffff;
+}
+
+.editorial-input:focus {
+  border-color: var(--ink-primary);
+  box-shadow: 0 0 0 3px rgba(30, 36, 43, 0.08);
+}
+
+/* Barra de progreso */
+.custom-progress {
+  height: 10px;
+  background-color: var(--surface-stone);
+  border-radius: 999px;
+}
+
+.custom-progress .progress-bar {
+  background-color: var(--tone-green);
+  border-radius: 999px;
+}
+
+/* Tarjetas de métricas del Dashboard */
+.stat-card {
+  border-left-width: 4px;
+}
+
+.stat-done { border-left-color: var(--tone-green); }
+.stat-blue { border-left-color: var(--tone-blue); }
+.stat-yellow { border-left-color: var(--tone-yellow); }
+.stat-red { border-left-color: var(--tone-red); }
+
+/* Leyenda del Semáforo */
+.legend-dot {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  border: 1px solid var(--border-hairline);
+  background: #fff;
+}
+
+.dot-blue { border-left: 4px solid var(--tone-blue); }
+.dot-yellow { border-left: 4px solid var(--tone-yellow); }
+.dot-red { border-left: 4px solid var(--tone-red); }
+.dot-green { border-left: 4px solid var(--tone-green); }
+
+/* Tarjetas individuales de tarea (Semáforo por tiempo) */
+.task-item-card {
+  border: 1px solid var(--border-hairline);
+  border-left-width: 5px;
+  border-radius: 14px;
+  padding: 16px;
+  transition: transform 0.18s ease, border-color 0.18s ease;
+}
+
+.task-item-card:hover {
+  transform: translateY(-2px);
+}
+
+.task-blue {
+  border-left-color: var(--tone-blue);
+  background-color: var(--tone-blue-bg);
+}
+
+.task-yellow {
+  border-left-color: var(--tone-yellow);
+  background-color: var(--tone-yellow-bg);
+}
+
+.task-red {
+  border-left-color: var(--tone-red);
+  background-color: var(--tone-red-bg);
+}
+
+.task-done {
+  border-left-color: var(--tone-green);
+  background-color: var(--tone-green-bg);
+}
+
+.task-done .task-title {
+  text-decoration: line-through;
+  color: var(--ink-secondary);
+}
+
+/* Dock flotante inferior */
+.bottom-dock {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background-color: var(--ink-primary);
+  padding: 6px 10px;
+  border-radius: 999px;
+  display: flex;
+  gap: 6px;
+  z-index: 1050;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.dock-btn {
+  background: transparent;
+  border: none;
+  color: #cbd5e1;
+  padding: 8px 18px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.88rem;
+  font-weight: 500;
+  transition: all 0.2s ease;
+}
+
+.dock-btn:hover {
+  color: #ffffff;
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
+.dock-btn.active {
+  background-color: #ffffff;
+  color: var(--ink-primary);
+  font-weight: 600;
+}
+
+/* Calendario mensual */
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+}
+
+.calendar-day {
+  border: 1px solid var(--border-hairline);
+  border-radius: 10px;
+  padding: 10px 4px;
+  text-align: center;
+  cursor: pointer;
+  background-color: #ffffff;
+  font-size: 0.88rem;
+  min-height: 46px;
+  transition: background-color 0.15s ease;
+}
+
+.calendar-day:hover {
+  background-color: var(--surface-stone);
+}
+
+.calendar-day.has-tasks {
+  border-color: var(--tone-blue);
+  background-color: var(--tone-blue-bg);
+  font-weight: 700;
+}
+
+.calendar-day.today {
+  background-color: var(--ink-primary);
+  color: #ffffff;
+  font-weight: 700;
+}
