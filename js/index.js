@@ -1,5 +1,4 @@
 const taskManager = new TaskManager(0);
-taskManager.load();
 
 const newTaskForm = document.getElementById('newTaskForm');
 const alertMessage = document.getElementById('alertMessage');
@@ -7,6 +6,11 @@ const tasksList = document.getElementById('tasksList');
 const listaTareasUrgentes = document.getElementById('listaTareasUrgentes');
 const inputBuscarTarea = document.getElementById('inputBuscarTarea');
 const filtroAmbito = document.getElementById('filtroAmbito');
+
+const editingTaskIdInput = document.getElementById('editingTaskId');
+const tituloFormularioTarea = document.getElementById('tituloFormularioTarea');
+const btnSubmitTarea = document.getElementById('btnSubmitTarea');
+const btnCancelarEdicion = document.getElementById('btnCancelarEdicion');
 
 const frases = [
   '«Los grandes proyectos no se construyen en un solo día, sino mediante pequeños avances constantes.»',
@@ -76,9 +80,14 @@ function crearHtmlTarea(task) {
     ? `<button type="button" class="btn btn-sm btn-outline-success done-button">✓ Completar</button>`
     : `<span class="badge bg-success-subtle text-success border border-success-subtle">Lograda 🎉</span>`;
 
+  const fondoCat = localStorage.getItem('bg_' + task.category);
+  const estiloFondoTarjeta = fondoCat
+    ? `style="background-image: linear-gradient(rgba(10, 10, 14, 0.72), rgba(10, 10, 14, 0.84)), url(${fondoCat});"`
+    : '';
+
   return `
     <div class="col-12" data-task-id="${task.id}">
-      <div class="tarjeta-tarea ${semaforo.claseTarjeta}">
+      <div class="tarjeta-tarea ${semaforo.claseTarjeta}" ${estiloFondoTarjeta}>
         <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
           <div>
             <span class="badge ${semaforo.claseBadge} me-1">${semaforo.emoji} ${semaforo.etiqueta}</span>
@@ -93,6 +102,7 @@ function crearHtmlTarea(task) {
 
         <div class="d-flex justify-content-end align-items-center gap-2">
           ${botonCompletar}
+          <button type="button" class="btn btn-sm btn-outline-light edit-button">Editar</button>
           <button type="button" class="btn btn-sm btn-outline-danger delete-button">Eliminar</button>
         </div>
       </div>
@@ -181,7 +191,17 @@ function actualizarDashboard() {
     : '<p class="small mb-0">Todo en orden. No tienes tareas vencidas ni próximas a vencer.</p>';
 }
 
-newTaskForm.addEventListener('submit', function (event) {
+function salirModoEdicion() {
+  editingTaskIdInput.value = '';
+  tituloFormularioTarea.textContent = 'Registrar Tarea';
+  btnSubmitTarea.textContent = '+ Guardar tarea';
+  btnCancelarEdicion.classList.add('d-none');
+  newTaskForm.reset();
+}
+
+btnCancelarEdicion.addEventListener('click', salirModoEdicion);
+
+newTaskForm.addEventListener('submit', async function (event) {
   event.preventDefault();
 
   const nameInput = document.getElementById('newTaskNameInput');
@@ -204,14 +224,31 @@ newTaskForm.addEventListener('submit', function (event) {
 
   alertMessage.classList.add('d-none');
 
-  taskManager.addTask(
-    nameInput.value.trim(),
-    descInput.value.trim(),
-    envInput.value,
-    catInput.value,
-    dateInput.value,
-    statusInput.value
-  );
+  const idEnEdicion = editingTaskIdInput.value;
+
+  if (idEnEdicion !== '') {
+    const task = taskManager.getTaskById(Number(idEnEdicion));
+    if (task) {
+      task.name = nameInput.value.trim();
+      task.description = descInput.value.trim();
+      task.environment = envInput.value;
+      task.category = catInput.value;
+      task.dueDate = dateInput.value;
+      task.status = statusInput.value;
+      await taskManager.updateTask(task);
+    }
+    salirModoEdicion();
+  } else {
+    await taskManager.addTask(
+      nameInput.value.trim(),
+      descInput.value.trim(),
+      envInput.value,
+      catInput.value,
+      dateInput.value,
+      statusInput.value
+    );
+    newTaskForm.reset();
+  }
 
   if (statusInput.value === 'DONE' && typeof confetti === 'function') {
     confetti({ particleCount: 70, spread: 60, origin: { y: 0.7 } });
@@ -219,19 +256,38 @@ newTaskForm.addEventListener('submit', function (event) {
 
   taskManager.save();
   render();
-  newTaskForm.reset();
 });
 
-function manejarClickTarjeta(event) {
+async function manejarClickTarjeta(event) {
   const contenedor = event.target.closest('[data-task-id]');
   if (!contenedor) return;
 
   const taskId = Number(contenedor.dataset.taskId);
 
+  if (event.target.classList.contains('edit-button')) {
+    const task = taskManager.getTaskById(taskId);
+    if (task) {
+      cambiarVista('vista-tareas');
+      editingTaskIdInput.value = task.id;
+      document.getElementById('newTaskNameInput').value = task.name;
+      document.getElementById('newTaskDescription').value = task.description;
+      document.getElementById('newTaskEnvironment').value = task.environment;
+      document.getElementById('newTaskCategory').value = task.category;
+      document.getElementById('newTaskDueDate').value = task.dueDate;
+      document.getElementById('newTaskStatus').value = task.status;
+
+      tituloFormularioTarea.textContent = 'Editar Tarea';
+      btnSubmitTarea.textContent = 'Guardar cambios';
+      btnCancelarEdicion.classList.remove('d-none');
+      document.getElementById('newTaskNameInput').focus();
+    }
+  }
+
   if (event.target.classList.contains('done-button')) {
     const task = taskManager.getTaskById(taskId);
     if (task) {
       task.status = 'DONE';
+      await taskManager.updateTask(task);
       taskManager.save();
       render();
       if (typeof confetti === 'function') {
@@ -241,7 +297,10 @@ function manejarClickTarjeta(event) {
   }
 
   if (event.target.classList.contains('delete-button')) {
-    taskManager.deleteTask(taskId);
+    await taskManager.deleteTask(taskId);
+    if (Number(editingTaskIdInput.value) === taskId) {
+      salirModoEdicion();
+    }
     taskManager.save();
     render();
   }
@@ -298,20 +357,17 @@ btnPersonal.addEventListener('click', function () {
   btnEmpresa.classList.remove('activo');
 });
 
-// Fondo suave por categoría
+// Fondo suave por categoría (aplicado solo dentro de las tarjetas de esa categoría)
 const selectCategoria = document.getElementById('newTaskCategory');
 const inputFondoCategoria = document.getElementById('inputFondoCategoria');
 const capaFondoPersonalizado = document.getElementById('capaFondoPersonalizado');
 const btnQuitarFondo = document.getElementById('btnQuitarFondo');
 
-function aplicarFondoCategoria(categoria) {
-  const fondoGuardado = localStorage.getItem('bg_' + categoria);
-  capaFondoPersonalizado.style.backgroundImage = fondoGuardado ? `url(${fondoGuardado})` : 'none';
+function aplicarFondoCategoria() {
+  if (capaFondoPersonalizado) {
+    capaFondoPersonalizado.style.backgroundImage = 'none';
+  }
 }
-
-selectCategoria.addEventListener('change', function () {
-  aplicarFondoCategoria(selectCategoria.value);
-});
 
 inputFondoCategoria.addEventListener('change', function (event) {
   const archivo = event.target.files[0];
@@ -322,9 +378,9 @@ inputFondoCategoria.addEventListener('change', function (event) {
     const imagenBase64 = e.target.result;
     try {
       localStorage.setItem('bg_' + selectCategoria.value, imagenBase64);
-      aplicarFondoCategoria(selectCategoria.value);
+      render();
     } catch (error) {
-      capaFondoPersonalizado.style.backgroundImage = `url(${imagenBase64})`;
+      alert('La imagen es demasiado pesada para guardarse. Intenta con una imagen más ligera.');
     }
   };
   lector.readAsDataURL(archivo);
@@ -333,7 +389,7 @@ inputFondoCategoria.addEventListener('change', function (event) {
 btnQuitarFondo.addEventListener('click', function () {
   localStorage.removeItem('bg_' + selectCategoria.value);
   inputFondoCategoria.value = '';
-  capaFondoPersonalizado.style.backgroundImage = 'none';
+  render();
 });
 
 // Categorías personalizadas
@@ -376,7 +432,6 @@ btnGuardarCategoria.addEventListener('click', function () {
 
   cargarCategoriasPersonalizadas();
   selectCategoria.value = nuevaCat;
-  aplicarFondoCategoria(nuevaCat);
 
   inputCategoriaPersonalizada.value = '';
   cajaNuevaCategoria.classList.add('d-none');
@@ -469,5 +524,51 @@ function dibujarCalendario() {
   });
 }
 
-aplicarFondoCategoria(selectCategoria.value);
-render();
+// Saludo personalizado e ingreso de nombre
+const saludoUsuario = document.getElementById('saludoUsuario');
+const btnCambiarNombre = document.getElementById('btnCambiarNombre');
+const btnEditarUsuario = document.getElementById('btnEditarUsuario');
+const btnAlternarTema = document.getElementById('btnAlternarTema');
+const iconoTemaPildora = document.getElementById('iconoTemaPildora');
+
+function cargarNombreUsuario() {
+  let nombre = localStorage.getItem('planner_user_name');
+  if (!nombre) {
+    nombre = prompt('¡Bienvenido! ¿Cómo te llamas?', 'Johan GS') || 'Johan GS';
+    localStorage.setItem('planner_user_name', nombre.trim());
+  }
+  saludoUsuario.textContent = `Hey, hola ${nombre}`;
+}
+
+function editarNombreUsuario() {
+  const actual = localStorage.getItem('planner_user_name') || 'Johan GS';
+  const nuevo = prompt('Escribe tu nombre para el saludo:', actual);
+  if (nuevo && nuevo.trim() !== '') {
+    localStorage.setItem('planner_user_name', nuevo.trim());
+    saludoUsuario.textContent = `Hey, hola ${nuevo.trim()}`;
+  }
+}
+
+btnCambiarNombre.addEventListener('click', editarNombreUsuario);
+btnEditarUsuario.addEventListener('click', editarNombreUsuario);
+
+btnAlternarTema.addEventListener('click', function () {
+  const esPersonal = document.body.classList.contains('modo-personal');
+  if (esPersonal) {
+    btnEmpresa.click();
+    iconoTemaPildora.className = 'bi bi-sun';
+  } else {
+    btnPersonal.click();
+    iconoTemaPildora.className = 'bi bi-moon-stars';
+  }
+});
+
+cargarNombreUsuario();
+
+async function iniciarAplicacion() {
+  aplicarFondoCategoria();
+  await taskManager.load();
+  render();
+}
+
+iniciarAplicacion();

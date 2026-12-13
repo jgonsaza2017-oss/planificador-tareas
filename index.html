@@ -15,7 +15,31 @@
 
   <div id="capaFondoPersonalizado" class="fondo-personalizado"></div>
 
-  <div class="container pt-3 mb-4 position-relative" style="z-index: 2;">
+  <!-- Barra de bienvenida estilo píldora -->
+  <div class="container pt-3 mb-3 position-relative" style="z-index: 2;">
+    <div class="barra-bienvenida d-flex justify-content-between align-items-center gap-3">
+      <div class="d-flex align-items-center gap-3">
+        <div class="avatar-usuario" id="btnEditarUsuario" title="Cambiar nombre de usuario">
+          <i class="bi bi-person fs-5"></i>
+        </div>
+        <div>
+          <div class="fw-bold fs-6 lh-sm" id="saludoUsuario">Hey, hola Johan GS</div>
+          <small class="d-block opacity-75">¡A darle con todo: tus objetivos del día te esperan!</small>
+        </div>
+      </div>
+
+      <div class="d-flex align-items-center gap-2">
+        <button type="button" id="btnCambiarNombre" class="btn btn-sm btn-outline-light rounded-pill px-3" title="Editar tu nombre">
+          <i class="bi bi-pencil-square me-1"></i>Nombre
+        </button>
+        <button type="button" id="btnAlternarTema" class="btn-tema-pildora" title="Alternar entorno Personal / Empresa">
+          <i id="iconoTemaPildora" class="bi bi-moon-stars"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="container mb-4 position-relative" style="z-index: 2;">
     <header class="barra-superior d-flex flex-wrap justify-content-between align-items-center gap-3">
       <div>
         <span class="subtitulo-superior">COHORTE 15 · AGENDA DUAL</span>
@@ -145,13 +169,15 @@
       <div class="row g-4">
         <div class="col-12 col-lg-4">
           <div class="tarjeta-cristal p-4">
-            <h2 class="titulo-serif h4 mb-3">Registrar Tarea</h2>
+            <h2 class="titulo-serif h4 mb-3" id="tituloFormularioTarea">Registrar Tarea</h2>
 
             <div id="alertMessage" class="alert alert-danger d-none small py-2" role="alert">
               Por favor completa todos los campos obligatorios antes de continuar.
             </div>
 
             <form id="newTaskForm" novalidate>
+              <input type="hidden" id="editingTaskId" value="">
+
               <div class="mb-3">
                 <label for="newTaskNameInput" class="form-label small fw-semibold">Nombre de la tarea</label>
                 <input type="text" class="form-control campo-cristal" id="newTaskNameInput" placeholder="Ej: Revisar avance del proyecto">
@@ -214,7 +240,7 @@
 
               <div class="mb-3 p-2 rounded-3 subpanel-cristal">
                 <label for="inputFondoCategoria" class="form-label small fw-semibold mb-1 d-block">
-                  Fondo para esta categoría (opcional)
+                  Fondo para esta categoría (en sus tarjetas)
                 </label>
                 <div class="d-flex gap-1">
                   <input type="file" id="inputFondoCategoria" accept="image/*" class="form-control form-control-sm campo-cristal">
@@ -224,9 +250,14 @@
                 </div>
               </div>
 
-              <button type="submit" class="btn btn-principal w-100 py-2 fw-semibold rounded-pill">
-                + Guardar tarea
-              </button>
+              <div class="d-grid gap-2">
+                <button type="submit" id="btnSubmitTarea" class="btn btn-principal w-100 py-2 fw-semibold rounded-pill">
+                  + Guardar tarea
+                </button>
+                <button type="button" id="btnCancelarEdicion" class="btn btn-sm btn-outline-light rounded-pill d-none">
+                  Cancelar edición
+                </button>
+              </div>
             </form>
           </div>
         </div>
