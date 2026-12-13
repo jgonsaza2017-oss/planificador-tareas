@@ -1,102 +1,218 @@
 :root {
-  --bg-paper: #f7f5f0;
-  --bg-empresa: #eef1f5;
-  --surface-card: rgba(255, 255, 255, 0.94);
-  --surface-stone: #f1efe9;
-  --ink-primary: #1e242b;
-  --ink-secondary: #5c6672;
-  --border-hairline: #e0ddd5;
+  --fondo-cristal: rgba(24, 24, 27, 0.46);
+  --fondo-cristal-intenso: rgba(10, 10, 12, 0.78);
+  --barra-cristal: rgba(14, 14, 16, 0.82);
+  --borde-cristal: rgba(255, 255, 255, 0.16);
+  --texto-claro: #f4f4f5;
+  --texto-secundario: #d4d4d8;
+  --color-acento: #e4e4e7;
+  --rojo-destacado: #f87171;
 
-  /* Colores equilibrados del semáforo */
-  --tone-blue: #2563eb;
-  --tone-blue-bg: #f4f8ff;
-  --tone-yellow: #d97706;
-  --tone-yellow-bg: #fffbeb;
-  --tone-red: #dc2626;
-  --tone-red-bg: #fef2f2;
-  --tone-green: #15803d;
-  --tone-green-bg: #f0fdf4;
+  --azul-semaforo: #38bdf8;
+  --amarillo-semaforo: #fbbf24;
+  --rojo-semaforo: #ef4444;
+  --verde-semaforo: #4ade80;
 }
 
 body {
   font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
-  color: var(--ink-primary);
-  background-color: var(--bg-paper);
+  color: var(--texto-claro);
   min-height: 100vh;
-  transition: background-color 0.35s ease;
+  transition: background 0.4s ease, color 0.3s ease;
+  position: relative;
+  overflow-x: hidden;
 }
 
-/* Ambientes Empresa vs Personal */
-body.env-personal {
-  background-color: var(--bg-paper);
+/* Ambiente Personal: tonos carbón y grafito */
+body.modo-personal {
+  --color-acento: #e4e4e7;
+  --texto-claro: #fafafa;
+  --texto-secundario: #d4d4d8;
+  --fondo-cristal: rgba(32, 32, 36, 0.45);
+  --fondo-cristal-intenso: rgba(12, 12, 14, 0.82);
+  --barra-cristal: rgba(15, 15, 17, 0.85);
+  --rojo-destacado: #ff5c5c;
+  background-color: #181819;
+  background-image:
+    linear-gradient(112deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0.01) 36%, rgba(0, 0, 0, 0.45) 36.2%, rgba(255, 255, 255, 0.04) 68%, rgba(0, 0, 0, 0.35) 68.3%, transparent 100%),
+    linear-gradient(22deg, rgba(255, 255, 255, 0.04) 0%, transparent 48%, rgba(0, 0, 0, 0.4) 48.3%, rgba(255, 255, 255, 0.03) 100%),
+    linear-gradient(160deg, #272729 0%, #1a1a1c 50%, #111113 100%);
 }
 
-body.env-empresa {
-  background-color: var(--bg-empresa);
+/* Ambiente Empresa: azul tecnológico con cuadrícula */
+body.modo-empresa {
+  --color-acento: #38bdf8;
+  --texto-claro: #f0f9ff;
+  --texto-secundario: #bae6fd;
+  --fondo-cristal: rgba(10, 36, 62, 0.46);
+  --fondo-cristal-intenso: rgba(3, 15, 28, 0.82);
+  --barra-cristal: rgba(4, 18, 32, 0.84);
+  --rojo-destacado: #ff6b6b;
+  background-color: #04192c;
+  background-image:
+    linear-gradient(rgba(56, 189, 248, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(56, 189, 248, 0.07) 1px, transparent 1px),
+    radial-gradient(circle at 50% 48%, #093b66 0%, #05223d 52%, #021120 100%);
+  background-size: 38px 38px, 38px 38px, 100% 100%;
 }
 
-/* Capa sutil para foto personalizada (tipo marca de agua suave) */
-.custom-bg-layer {
+body.modo-empresa::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.35;
+  background-image:
+    radial-gradient(circle at 20% 18%, rgba(56, 189, 248, 0.35) 0%, transparent 25%),
+    radial-gradient(circle at 80% 82%, rgba(14, 165, 233, 0.35) 0%, transparent 28%),
+    repeating-linear-gradient(-25deg, transparent 0px, transparent 44px, rgba(56, 189, 248, 0.14) 45px, transparent 46px),
+    repeating-linear-gradient(25deg, transparent 0px, transparent 52px, rgba(56, 189, 248, 0.12) 53px, transparent 54px);
+}
+
+.text-muted,
+.text-secondary,
+small {
+  color: var(--texto-secundario) !important;
+}
+
+.form-label {
+  color: var(--texto-claro) !important;
+}
+
+.fondo-personalizado {
   position: fixed;
   inset: 0;
   background-size: cover;
   background-position: center;
-  opacity: 0.18;
-  filter: blur(2px);
+  opacity: 0.36;
   pointer-events: none;
   z-index: 0;
   transition: background-image 0.4s ease;
 }
 
-/* Tipografía editorial */
-.editorial-title {
-  font-family: 'Newsreader', Georgia, serif;
+.titulo-serif {
+  font-family: 'Playfair Display', Georgia, serif;
   font-weight: 600;
-  letter-spacing: -0.02em;
-  color: var(--ink-primary);
+  letter-spacing: -0.01em;
+  color: #ffffff;
 }
 
-.editorial-number {
-  font-family: 'Newsreader', Georgia, serif;
-  font-size: 1.85rem;
+/* Rojo para Atención prioritaria y Nota del día */
+.titulo-alerta,
+.texto-acento {
+  color: var(--rojo-destacado) !important;
+}
+
+.numero-serif {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 2rem;
   font-weight: 600;
   line-height: 1.1;
+  color: #ffffff;
 }
 
-.eyebrow-tag {
+.subtitulo-superior {
   font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  color: var(--ink-secondary);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: var(--color-acento);
   display: block;
 }
 
-.tracking-wide {
-  letter-spacing: 0.06em;
+.etiqueta-seccion {
+  letter-spacing: 0.08em;
   font-size: 0.72rem;
+  color: var(--texto-secundario);
 }
 
-/* Header sobrio */
-.app-header {
-  position: relative;
-  z-index: 2;
-  background-color: rgba(255, 255, 255, 0.85);
-  backdrop-filter: blur(8px);
-  border-bottom: 1px solid var(--border-hairline);
+/* Nivel 1 de cristal (más intenso/profundo) */
+.barra-superior {
+  background: var(--barra-cristal);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--borde-cristal);
+  border-radius: 999px;
+  padding: 12px 26px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.42);
 }
 
-.env-switcher {
+@media (max-width: 768px) {
+  .barra-superior {
+    border-radius: 22px;
+    padding: 14px 18px;
+  }
+}
+
+/* Nivel 2 de cristal (suave/translúcido para tarjetas principales) */
+.tarjeta-cristal {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0.02) 100%), var(--fondo-cristal);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--borde-cristal);
+  border-radius: 18px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.30);
+  color: var(--texto-claro);
+}
+
+/* Nivel 3 de cristal intenso (contraste fuerte para barra de frase y subpaneles) */
+.barra-frase,
+.subpanel-cristal {
+  background: var(--fondo-cristal-intenso);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.barra-frase {
+  padding: 12px 18px;
+  border-radius: 14px;
+  border-left: 4px solid var(--rojo-destacado);
+}
+
+.btn-principal {
+  background-color: var(--color-acento);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  color: #111113;
+  font-weight: 600;
+  transition: all 0.2s ease;
+}
+
+.btn-principal:hover {
+  filter: brightness(1.08);
+  color: #09090b;
+}
+
+.btn-icono {
+  border: 1px solid var(--borde-cristal);
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
   display: inline-flex;
-  background-color: var(--surface-stone);
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+
+.btn-icono:hover {
+  background: var(--rojo-destacado);
+  color: #ffffff;
+}
+
+.selector-entorno {
+  display: inline-flex;
+  background: rgba(0, 0, 0, 0.42);
   padding: 4px;
   border-radius: 999px;
-  border: 1px solid var(--border-hairline);
+  border: 1px solid var(--borde-cristal);
 }
 
-.env-btn {
+.btn-entorno {
   border: none;
   background: transparent;
-  color: var(--ink-secondary);
+  color: var(--texto-secundario);
   font-size: 0.82rem;
   font-weight: 500;
   padding: 5px 14px;
@@ -104,177 +220,147 @@ body.env-empresa {
   transition: all 0.2s ease;
 }
 
-.env-btn.active {
-  background-color: var(--ink-primary);
-  color: #ffffff;
+.btn-entorno.activo {
+  background-color: var(--color-acento);
+  color: #111113;
+  font-weight: 600;
 }
 
-.progress-pill {
-  background-color: var(--surface-stone);
-  border: 1px solid var(--border-hairline);
+.indicador-avance {
+  background: rgba(0, 0, 0, 0.40);
+  border: 1px solid var(--borde-cristal);
   padding: 4px 14px;
-  border-radius: 12px;
+  border-radius: 999px;
   text-align: right;
   line-height: 1.2;
 }
 
-/* Barra de frase motivacional */
-.quote-bar {
-  position: relative;
-  z-index: 2;
-  background-color: var(--surface-card);
-  border: 1px solid var(--border-hairline);
-  border-radius: 12px;
-  padding: 10px 16px;
+.indicador-avance strong {
+  color: #ffffff;
 }
 
-.btn-icon-subtle {
-  border: 1px solid var(--border-hairline);
-  background: #fff;
-  color: var(--ink-secondary);
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  transition: background-color 0.2s ease;
+/* Campos de formulario en cristal intenso */
+.campo-cristal {
+  background-color: var(--fondo-cristal-intenso) !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  color: #ffffff !important;
+  border-radius: 10px;
+  font-size: 0.92rem;
 }
 
-.btn-icon-subtle:hover {
-  background-color: var(--surface-stone);
-  color: var(--ink-primary);
+.campo-cristal::placeholder {
+  color: var(--texto-secundario);
+  opacity: 0.55;
 }
 
-/* Espacio inferior para que el dock no cubra contenido */
-.main-workspace {
+.campo-cristal:focus {
+  border-color: var(--color-acento) !important;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.14) !important;
+}
+
+.campo-cristal option {
+  background-color: #121214;
+  color: #ffffff;
+}
+
+body.modo-empresa .campo-cristal option {
+  background-color: #041424;
+}
+
+.barra-progreso {
+  height: 10px;
+  background-color: rgba(0, 0, 0, 0.45);
+  border-radius: 999px;
+}
+
+.barra-progreso .progress-bar {
+  background-color: var(--color-acento);
+  border-radius: 999px;
+}
+
+.zona-principal {
   position: relative;
   z-index: 2;
   padding-bottom: 105px;
 }
 
-/* Tarjetas estilo editorial con borde fino */
-.editorial-card {
-  background-color: var(--surface-card);
-  border: 1px solid var(--border-hairline);
-  border-radius: 16px;
-  backdrop-filter: blur(6px);
-}
-
-.bg-stone {
-  background-color: var(--surface-stone);
-  border: 1px solid var(--border-hairline);
-}
-
-.editorial-input {
-  border: 1px solid var(--border-hairline);
-  border-radius: 10px;
-  font-size: 0.92rem;
-  background-color: #ffffff;
-}
-
-.editorial-input:focus {
-  border-color: var(--ink-primary);
-  box-shadow: 0 0 0 3px rgba(30, 36, 43, 0.08);
-}
-
-/* Barra de progreso */
-.custom-progress {
-  height: 10px;
-  background-color: var(--surface-stone);
-  border-radius: 999px;
-}
-
-.custom-progress .progress-bar {
-  background-color: var(--tone-green);
-  border-radius: 999px;
-}
-
-/* Tarjetas de métricas del Dashboard */
-.stat-card {
+.tarjeta-metrica {
   border-left-width: 4px;
 }
+.metrica-verde { border-left-color: var(--verde-semaforo); }
+.metrica-azul { border-left-color: var(--azul-semaforo); }
+.metrica-amarilla { border-left-color: var(--amarillo-semaforo); }
+.metrica-roja { border-left-color: var(--rojo-semaforo); }
 
-.stat-done { border-left-color: var(--tone-green); }
-.stat-blue { border-left-color: var(--tone-blue); }
-.stat-yellow { border-left-color: var(--tone-yellow); }
-.stat-red { border-left-color: var(--tone-red); }
-
-/* Leyenda del Semáforo */
-.legend-dot {
+.leyenda-semaforo {
   display: inline-flex;
   align-items: center;
   gap: 5px;
   padding: 3px 10px;
   border-radius: 999px;
   font-size: 0.78rem;
-  font-weight: 500;
-  border: 1px solid var(--border-hairline);
-  background: #fff;
+  background: var(--fondo-cristal-intenso);
+  border: 1px solid var(--borde-cristal);
+  color: var(--texto-claro);
 }
 
-.dot-blue { border-left: 4px solid var(--tone-blue); }
-.dot-yellow { border-left: 4px solid var(--tone-yellow); }
-.dot-red { border-left: 4px solid var(--tone-red); }
-.dot-green { border-left: 4px solid var(--tone-green); }
+.punto-azul { border-left: 4px solid var(--azul-semaforo); }
+.punto-amarillo { border-left: 4px solid var(--amarillo-semaforo); }
+.punto-rojo { border-left: 4px solid var(--rojo-semaforo); }
+.punto-verde { border-left: 4px solid var(--verde-semaforo); }
 
-/* Tarjetas individuales de tarea (Semáforo por tiempo) */
-.task-item-card {
-  border: 1px solid var(--border-hairline);
+/* Tarjetas individuales de tarea con cristal más intenso que el fondo */
+.tarjeta-tarea {
+  background: var(--fondo-cristal-intenso);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--borde-cristal);
   border-left-width: 5px;
-  border-radius: 14px;
+  border-radius: 16px;
   padding: 16px;
-  transition: transform 0.18s ease, border-color 0.18s ease;
+  color: var(--texto-claro);
+  transition: transform 0.18s ease;
 }
 
-.task-item-card:hover {
+.tarjeta-tarea:hover {
   transform: translateY(-2px);
 }
 
-.task-blue {
-  border-left-color: var(--tone-blue);
-  background-color: var(--tone-blue-bg);
+.tarjeta-tarea .titulo-tarea {
+  color: #ffffff;
 }
 
-.task-yellow {
-  border-left-color: var(--tone-yellow);
-  background-color: var(--tone-yellow-bg);
-}
+.tarea-azul { border-left-color: var(--azul-semaforo); }
+.tarea-amarilla { border-left-color: var(--amarillo-semaforo); }
+.tarea-roja { border-left-color: var(--rojo-semaforo); }
+.tarea-completada { border-left-color: var(--verde-semaforo); }
 
-.task-red {
-  border-left-color: var(--tone-red);
-  background-color: var(--tone-red-bg);
-}
-
-.task-done {
-  border-left-color: var(--tone-green);
-  background-color: var(--tone-green-bg);
-}
-
-.task-done .task-title {
+.tarea-completada .titulo-tarea {
   text-decoration: line-through;
-  color: var(--ink-secondary);
+  opacity: 0.70;
 }
 
-/* Dock flotante inferior */
-.bottom-dock {
+.menu-inferior {
   position: fixed;
   bottom: 20px;
   left: 50%;
   transform: translateX(-50%);
-  background-color: var(--ink-primary);
+  background: var(--barra-cristal);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
   padding: 6px 10px;
   border-radius: 999px;
   display: flex;
   gap: 6px;
   z-index: 1050;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid var(--borde-cristal);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.50);
 }
 
-.dock-btn {
+.btn-menu {
   background: transparent;
   border: none;
-  color: #cbd5e1;
+  color: var(--texto-secundario);
   padding: 8px 18px;
   border-radius: 999px;
   display: flex;
@@ -285,48 +371,48 @@ body.env-empresa {
   transition: all 0.2s ease;
 }
 
-.dock-btn:hover {
+.btn-menu:hover {
   color: #ffffff;
-  background-color: rgba(255, 255, 255, 0.08);
+  background-color: rgba(255, 255, 255, 0.10);
 }
 
-.dock-btn.active {
-  background-color: #ffffff;
-  color: var(--ink-primary);
+.btn-menu.activo {
+  background-color: var(--color-acento);
+  color: #111113;
   font-weight: 600;
 }
 
-/* Calendario mensual */
-.calendar-grid {
+.cuadricula-calendario {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
   gap: 6px;
 }
 
-.calendar-day {
-  border: 1px solid var(--border-hairline);
+.dia-calendario {
+  border: 1px solid var(--borde-cristal);
   border-radius: 10px;
   padding: 10px 4px;
   text-align: center;
   cursor: pointer;
-  background-color: #ffffff;
+  background-color: var(--fondo-cristal-intenso);
+  color: var(--texto-claro);
   font-size: 0.88rem;
   min-height: 46px;
   transition: background-color 0.15s ease;
 }
 
-.calendar-day:hover {
-  background-color: var(--surface-stone);
+.dia-calendario:hover {
+  background-color: rgba(255, 255, 255, 0.16);
 }
 
-.calendar-day.has-tasks {
-  border-color: var(--tone-blue);
-  background-color: var(--tone-blue-bg);
+.dia-calendario.con-tareas {
+  border-color: var(--azul-semaforo);
+  background-color: rgba(56, 189, 248, 0.24);
   font-weight: 700;
 }
 
-.calendar-day.today {
-  background-color: var(--ink-primary);
-  color: #ffffff;
+.dia-calendario.hoy {
+  background-color: var(--color-acento);
+  color: #111113;
   font-weight: 700;
 }
